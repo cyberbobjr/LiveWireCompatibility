@@ -118,7 +118,7 @@ function menu()
 end
 function washMenu(washer)
     local ctx = menu()
-    WASH = ctx:addOption("ContextMenu_KWM_CarWash", hero(), print, washer, {})
+    WASH = ctx:addOption("ContextMenu_KWM_CarWash", hero(), handler('KnoxWorkingMachines'), washer, {})
     trigger("OnFillWorldObjectContextMenu", 0, ctx, { washer }, false)
     return WASH
 end

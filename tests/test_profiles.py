@@ -48,6 +48,29 @@ ACTIVE = {}
 function getActivatedMods()
     return { contains = function(self, id) return ACTIVE[id] == true end }
 end
+-- Mod folders, as getModInfoByID(id):getDir(): MOD_DIRS[id], else a Workshop-like folder for an
+-- active mod, nil for an unknown one.
+MOD_DIRS = {}
+function modDir(id) return MOD_DIRS[id] or (ACTIVE[id] and "D:/Steam/workshop/content/108600/1/mods/" .. id) or nil end
+function getModInfoByID(id)
+    local dir = modDir(id)
+    if not dir then return nil end
+    return { getDir = function() return dir end }
+end
+-- Source file of a function, as getFilenameOfClosure: the file given by from(path, fn), else a
+-- vanilla file. It only takes a Lua function: a Java function (java(fn)) raises, as in Kahlua.
+SOURCES, JAVA = {}, {}
+function from(path, fn) SOURCES[fn] = path; return fn end
+function java(fn) JAVA[fn] = true; return fn end
+function getFilenameOfClosure(fn)
+    if fn == nil then return nil end
+    if type(fn) ~= "function" or JAVA[fn] then error("No conversion to LuaClosure") end
+    return SOURCES[fn] or "D:/Steam/common/ProjectZomboid/media/lua/client/ISUI/ISWorldObjectContextMenu.lua"
+end
+-- A menu handler written in a file of mod `id` (forward slashes, as LuaManager.RunLuaInternal).
+function handler(id)
+    return from(string.gsub(modDir(id), "\\", "/") .. "/42/media/lua/client/Menu.lua", function() end)
+end
 -- LiveWire API double (revision 6 contract).
 REGISTERED = {}
 REFUSE = {}

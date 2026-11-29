@@ -1,7 +1,7 @@
 -- LiveWire Compatibility: "Turn on" / "Turn off" in the context menu of a machine with our switch
 -- (ADR-002, D01, D04). The player walks to the machine, then a short action sends the request
 -- (LWC_Switch.request: a command to the server in MP). Available even without current. The
--- option is marked lwcSwitch so that the menu gate never greys it.
+-- option is marked lwcSwitch (the menu gate only greys the options of the target mods).
 require "TimedActions/ISBaseTimedAction"
 require "LiveWireCompatibility/LWC_Switch"
 require "LiveWireCompatibility/LWC_Profiles"

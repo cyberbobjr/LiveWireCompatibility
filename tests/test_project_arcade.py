@@ -145,19 +145,19 @@ class Menu(unittest.TestCase):
     def test_play_option_of_a_switched_off_cabinet_is_greyed(self):
         lua = make()
         # PAMPlayGameMenu.lua:424: context:addOption(label, obj, function() ... end)
-        self.fill(lua, "%s; OPT = CTX:addOption('Play', m, print)" % off("m", "PAArcadeCabinet"))
+        self.fill(lua, "%s; OPT = CTX:addOption('Play', m, handler('ProjectArcade'))" % off("m", "PAArcadeCabinet"))
         self.assertTrue(lua.eval("OPT.notAvailable"))
         self.assertEqual(lua.eval("OPT.toolTip.description"), "IGUI_LWC_MachineOff")
 
     def test_play_option_of_a_powered_pinball_stays_available(self):
         lua = make()
-        self.fill(lua, "OPT = CTX:addOption('Play', placed('PAPinball'), print)")
+        self.fill(lua, "OPT = CTX:addOption('Play', placed('PAPinball'), handler('ProjectArcade'))")
         self.assertIsNone(lua.eval("OPT.notAvailable"))
 
     def test_try_strength_of_a_cut_punching_machine_is_greyed(self):
         lua = make()
         # ProjectArcade_PunchingMachine.lua:435: subMenu:addOption(text, worldobjects, onTryStrength, playerObj, machineObj)
-        self.fill(lua, "OPT = CTX:addOption('Try', {}, print, hero(), placed('PAPunchingMachine', true))")
+        self.fill(lua, "OPT = CTX:addOption('Try', {}, handler('ProjectArcade'), hero(), placed('PAPunchingMachine', true))")
         self.assertTrue(lua.eval("OPT.notAvailable"))
 
 
@@ -165,7 +165,7 @@ class Menu(unittest.TestCase):
         lua = make()
         # ProjectArcade_ClawMachine.lua:168-169: context:addOption(text, worldobjects, closure)
         self.fill(lua, "OPT = CTX:addOption('ContextMenu_ProjectArcade_PlayClawMachine', "
-                       "{ hero(), placed('PAClawMachine', true) }, print); "
+                       "{ hero(), placed('PAClawMachine', true) }, handler('ProjectArcade')); "
                        "VAN = CTX:addOption('Walk to', { placed('PAClawMachine', true) }, print)")
         self.assertTrue(lua.eval("OPT.notAvailable"))
         self.assertIsNone(lua.eval("VAN.notAvailable"))
@@ -173,7 +173,7 @@ class Menu(unittest.TestCase):
     def test_claw_option_of_a_powered_machine_stays_available(self):
         lua = make()
         self.fill(lua, "OPT = CTX:addOption('ContextMenu_ProjectArcade_PlayClawMachine', "
-                       "{ placed('PAClawMachine') }, print)")
+                       "{ placed('PAClawMachine') }, handler('ProjectArcade'))")
         self.assertIsNone(lua.eval("OPT.notAvailable"))
 
 

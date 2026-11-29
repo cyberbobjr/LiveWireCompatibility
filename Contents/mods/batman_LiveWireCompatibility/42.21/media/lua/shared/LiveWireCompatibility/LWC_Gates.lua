@@ -1,7 +1,7 @@
 -- LiveWire Compatibility: registry of gate kinds (ADR-002, D05). A gate makes one entry point of
 -- a target mod refuse to work for a machine that is not powered (LWC_Switch.powered: LiveWire's
 -- current AND the machine is on). Each kind lives in its own file under Gates/ and registers here:
---   G.register(kind, { validate = function(gate) -> bool, install = function(gate) -> ok, reason })
+--   G.register(kind, { validate = function(gate) -> bool, install = function(gate, profile) -> ok, reason })
 -- Shared helpers keep the kinds short: path resolution, one-time wrapping, the consumer ids of a
 -- gate, the blocked test and the message shown to the player.
 require "LiveWireCompatibility/LWC_Switch"
@@ -172,8 +172,9 @@ function G.onThisSide(g)
     return true
 end
 
-function G.install(g)
-    return G.kinds[g.kind].install(g)
+-- `profile`: the profile the gate belongs to (its mods tell a kind which code is the target's).
+function G.install(g, profile)
+    return G.kinds[g.kind].install(g, profile)
 end
 
 return G

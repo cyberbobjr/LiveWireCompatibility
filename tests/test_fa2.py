@@ -141,11 +141,11 @@ class Menus(unittest.TestCase):
 
     def test_switched_off_hot_dog_options_are_greyed(self):
         lua = self.fill("local m = machine('FA2HotDogMachine'); m:getModData().LWC_off = true; "
-                        "OPT = CTX:addOption('Make hot dog', nil, print, {}, m, 'snd')")
+                        "OPT = CTX:addOption('Make hot dog', nil, handler('FunctionalAppliances2'), {}, m, 'snd')")
         self.assertTrue(lua.eval("OPT.notAvailable"))
 
     def test_mode_machine_options_stay_available_without_power(self):
-        lua = self.fill("OPT = CTX:addOption('Off', nil, print, {}, machine('FA2HeatedCounter', true), 'Off')")
+        lua = self.fill("OPT = CTX:addOption('Off', nil, handler('FunctionalAppliances2'), {}, machine('FA2HeatedCounter', true), 'Off')")
         self.assertIsNone(lua.eval("OPT.notAvailable"))
 
 

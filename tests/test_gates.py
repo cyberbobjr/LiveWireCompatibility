@@ -47,6 +47,11 @@ end
 ISWorldObjectContextMenu = { addToolTip = function()
     return { setName = function(self, n) self.name = n end }
 end }
+-- The target mod's folder as Windows gives it; its Lua files are named with "/" and may differ in case.
+MOD_DIRS.TargetMod = [[D:\Steam\workshop\content\108600\7\mods\TargetMod]]
+MOD_DIRS.TargetModPlus = [[D:\Steam\workshop\content\108600\8\mods\TargetModPlus]]
+H = from("d:/steam/workshop/content/108600/7/mods/TargetMod/42/media/lua/client/TargetMenu.lua", function() end)
+Target.onUse = from("D:/Steam/workshop/content/108600/7/mods/TargetMod/42/media/lua/client/Target.lua", Target.onUse)
 GATES = { name = "Gated", mods = { "TargetMod" },
     consumers = {
         { id = "GMachine", sprites = { "g_0" }, watts = 100, switch = true },
@@ -166,31 +171,53 @@ class Menu(unittest.TestCase):
 
     def test_blocked_machine_option_is_greyed_with_the_reason(self):
         lua = make()
-        self.fill(lua, "%s; OPT = CTX:addOption('Play', nil, print, m)" % off("m"))
+        self.fill(lua, "%s; OPT = CTX:addOption('Play', nil, H, m)" % off("m"))
         self.assertTrue(lua.eval("OPT.notAvailable"))
         self.assertEqual(lua.eval("OPT.toolTip.description"), "IGUI_LWC_MachineOff")
 
     def test_machine_as_target_is_found_too(self):
         lua = make()
-        self.fill(lua, "OPT = CTX:addOption('Play', machine('GMachine', true), print)")
+        self.fill(lua, "OPT = CTX:addOption('Play', machine('GMachine', true), H)")
         self.assertTrue(lua.eval("OPT.notAvailable"))
 
     def test_powered_machine_and_other_options_stay_available(self):
         lua = make()
-        self.fill(lua, "A = CTX:addOption('Play', nil, print, machine('GMachine')); "
-                       "B = CTX:addOption('Look', nil, print, machine('GOther', true))")
+        self.fill(lua, "A = CTX:addOption('Play', nil, H, machine('GMachine')); "
+                       "B = CTX:addOption('Look', nil, H, machine('GOther', true))")
         self.assertIsNone(lua.eval("A.notAvailable"))
         self.assertIsNone(lua.eval("B.notAvailable"))
 
-    def test_switch_option_is_never_greyed(self):
+    def test_options_of_the_game_and_of_other_mods_are_never_greyed(self):
+        # The same unpowered machine carried by the game's "plumb" option, by another mod's
+        # "wire to a breaker board" and by a mod whose folder only starts like the target's.
         lua = make()
-        self.fill(lua, "%s; OPT = CTX:addOption('Turn on', nil, print, m); OPT.lwcSwitch = true" % off("m"))
-        self.assertIsNone(lua.eval("OPT.notAvailable"))
+        self.fill(lua, "local m = machine('GMachine', true); "
+                       "VAN = CTX:addOption('Plumb', {}, function() end, 0, m); "
+                       "WIRE = CTX:addOption('Wire', hero(), from('D:/mods/batman_LiveWireExtended/42.21/media/lua/"
+                       "client/LWX_Menu.lua', function() end), m); "
+                       "NEAR = CTX:addOption('Play', nil, handler('TargetModPlus'), m)")
+        for name in ("VAN", "WIRE", "NEAR"):
+            self.assertIsNone(lua.eval(name + ".notAvailable"), name)
+            self.assertIsNone(lua.eval(name + ".toolTip"), name)
+
+    def test_target_function_wrapped_by_a_call_gate_is_still_the_target_s(self):
+        # FA 2 gives its global onUse function as handler: by then it is our "call" wrapper.
+        lua = make()
+        self.assertFalse(lua.eval("SOURCES[Target.onUse] ~= nil"))
+        self.fill(lua, "OPT = CTX:addOption('Use', nil, Target.onUse, hero(), machine('GMachine', true))")
+        self.assertTrue(lua.eval("OPT.notAvailable"))
+
+    def test_option_without_lua_handler_is_left_alone(self):
+        lua = make()
+        self.fill(lua, "local m = machine('GMachine', true); A = CTX:addOption('Title', m); "
+                       "B = CTX:addOption('Java', nil, java(function() end), m)")
+        self.assertIsNone(lua.eval("A.notAvailable"))
+        self.assertIsNone(lua.eval("B.notAvailable"))
 
     def test_submenus_are_searched(self):
         lua = make()
         self.fill(lua, "SUB = menu(); CTX.subs[7] = SUB; P = CTX:addOption('Arcade'); P.subOption = 7; "
-                       "OPT = SUB:addOption('Play', nil, print, machine('GMachine', true))")
+                       "OPT = SUB:addOption('Play', nil, H, machine('GMachine', true))")
         self.assertTrue(lua.eval("OPT.notAvailable"))
         self.assertIsNone(lua.eval("P.notAvailable"))
 
@@ -204,14 +231,14 @@ class Menu(unittest.TestCase):
         lua = make()
         lua.globals().JAVA_MENU = JavaMenu()
         lua.execute("function instanceof(o, class) return false end")
-        self.fill(lua, "A = CTX:addOption('Sub', JAVA_MENU, print, JAVA_MENU); "
-                       "OPT = CTX:addOption('Play', nil, print, machine('GMachine', true))")
+        self.fill(lua, "A = CTX:addOption('Sub', JAVA_MENU, H, JAVA_MENU); "
+                       "OPT = CTX:addOption('Play', nil, H, machine('GMachine', true))")
         self.assertIsNone(lua.eval("A.notAvailable"))
         self.assertTrue(lua.eval("OPT.notAvailable"))
 
     def test_test_pass_changes_nothing(self):
         lua = make()
-        lua.execute("CTX = menu(); OPT = CTX:addOption('Play', nil, print, machine('GMachine', true)); "
+        lua.execute("CTX = menu(); OPT = CTX:addOption('Play', nil, H, machine('GMachine', true)); "
                     "trigger('OnFillWorldObjectContextMenu', 0, CTX, {}, true)")
         self.assertIsNone(lua.eval("OPT.notAvailable"))
 
@@ -281,8 +308,8 @@ class MenuReader(unittest.TestCase):
         lua.execute("""LiveWireCompat.Profiles.add({ name = 'Reader', mods = { 'TargetMod' }, consumers = {},
             gates = { { kind = 'menu', name = 'Claw', consumer = 'GMachine',
                         machine = function(option) return option.target and option.target.inside end } } }); fire()""")
-        lua.execute("CTX = menu(); OPT = CTX:addOption('Claw', { inside = machine('GMachine', true) }, print); "
-                    "OK = CTX:addOption('Look', { inside = machine('GMachine') }, print); "
+        lua.execute("CTX = menu(); OPT = CTX:addOption('Claw', { inside = machine('GMachine', true) }, H); "
+                    "OK = CTX:addOption('Look', { inside = machine('GMachine') }, H); "
                     "trigger('OnFillWorldObjectContextMenu', 0, CTX, {}, false)")
         self.assertTrue(lua.eval("OPT.notAvailable"))
         self.assertIsNone(lua.eval("OK.notAvailable"))

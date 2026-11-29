@@ -237,7 +237,7 @@ function P.apply(profile)
     for i = 1, #(profile.gates or {}) do
         local g = profile.gates[i]
         if Gates.onThisSide(g) then
-            local ok, reason = Gates.install(g)
+            local ok, reason = Gates.install(g, profile)
             if not ok then
                 log(profile.name .. ": power check " .. Gates.label(g) .. " not wrapped (" .. tostring(reason) .. ")")
             end
