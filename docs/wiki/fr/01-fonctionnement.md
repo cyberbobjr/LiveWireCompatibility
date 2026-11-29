@@ -147,6 +147,18 @@ consomment rien.
 Les caméscopes au sol fonctionnent sur piles : non facturés. Les téléviseurs utilisés comme sorties sont déjà facturés
 par LiveWire. Le PC de surveillance est l'ordinateur de bureau vanilla, comme celui de Computer Mod : chaque ordinateur
 suit les règles du mod qui l'utilise.
+### Realistic Temperature
+
+| Appareil | Consommation (estimée) | Interrupteur | Sans courant |
+|---|---|---|---|
+| Climatiseur | 500 W (faible), 750 W (moyen), 1000 W (fort), 1250 W (max), quand il refroidit | le sien | ne refroidit plus, garde ses réglages |
+
+Le climatiseur n'est facturé que lorsqu'il refroidit : allumé avec la pièce à sa température cible (« en attente » dans
+sa fenêtre), il ne consomme rien. L'onduleur suit un changement du thermostat à sa mesure suivante. Les chauffages électriques
+ne sont pas facturés : ce sont des objets déposés au sol, que LiveWire ne peut pas compter. Ils ont quand même besoin de
+courant sur leur case pour chauffer. Les chauffages au propane n'utilisent pas d'électricité. Sur un générateur vanilla,
+Realistic Temperature continue de brûler son propre supplément de carburant pour le climatiseur.
+
 ## Déjà gérés par LiveWire
 
 - **[B42] Working Air Conditioner Units :** une unité branchée devient un sèche-linge pour le jeu ; LiveWire la

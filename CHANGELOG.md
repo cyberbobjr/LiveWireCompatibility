@@ -3,10 +3,11 @@
 ## Unreleased
 
 ### Added
+- Realistic Temperature: the air conditioner draws its power from LiveWire (500 to 1250 W depending on the fan level, only while it cools, nothing once the room is at its target) and stops cooling when a breaker cuts it. The electric space heaters are not billed.
 - Translations: the switch options and the "No power" / "The machine is switched off" messages are now available in German, Spanish, Portuguese, Brazilian Portuguese, Russian, Simplified Chinese, Japanese, Korean and Turkish, like LiveWire.
 
 ### Fixed
-- A machine without power could not be connected: "Wire to a breaker board" (LiveWire Extended), the game's "Plumb" option and other mods' options on that machine were greyed with "No power". Only the machine's own uses are greyed now.
+- A machine without power could not be connected: "Wire to a breaker board" (LiveWire Extended), the game's "Plumb" option and other mods' options on that machine were greyed with "No power". Only the machine's own uses are greyed now. Thanks to Ferrender for the report.
 
 ## 1.1.1 — 2026-11-22
 

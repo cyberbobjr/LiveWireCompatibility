@@ -143,6 +143,18 @@ switch, a device does not work at all, battery or not. Traps, mines and watchtow
 
 Floor camcorders run on batteries: not billed. TVs used as outputs are already billed by LiveWire. The surveillance PC is
 the vanilla desktop computer, like Computer Mod's: each computer follows the rules of the mod that uses it.
+### Realistic Temperature
+
+| Device | Draw (estimate) | Switch | Without power |
+|---|---|---|---|
+| Air conditioner | 500 W (low), 750 W (medium), 1000 W (high), 1250 W (max), while cooling | its own | stops cooling, keeps its settings |
+
+The air conditioner is billed only while it cools: switched on with the room at its target temperature ("idle" in its
+window), it draws nothing. The inverter follows a thermostat change at its next measure. The electric space heaters are
+not billed: they are items dropped on the ground, which LiveWire cannot count. They still need power on their tile to
+heat. Propane heaters use no electricity. On a vanilla generator, Realistic Temperature keeps burning its own extra fuel
+for the air conditioner.
+
 ## Already handled by LiveWire
 
 - **[B42] Working Air Conditioner Units:** a connected unit becomes a clothes dryer for the game, so LiveWire
