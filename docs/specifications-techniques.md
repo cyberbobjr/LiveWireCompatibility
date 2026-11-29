@@ -116,6 +116,15 @@ chargement). Correctif livré : Artel `media/lua/server/PMK_58z_SublimatorServer
 remplacée sur une seule ligne par `LiveWireCompat.Artel.stationPowered(square, réponse d'Artel)` ; `loadModAfter` cite
 `ArtelManufactory`.
 
+Artel avec sa propre API électrique (`PMK.Power`, révision 1 ou plus, fichier `shared/PMK_00c_Power.lua` d'Artel,
+absente de la version 0.2.0 du Workshop) : le profil enregistre une seule porte (`PMK.Power.gate`) et un écouteur
+(`PMK.Power.listen`, autorité seulement). Les enveloppes et le correctif de source ci-dessus ne sont alors pas
+installés : chaque porte du profil porte `when = legacy`, champ facultatif de toute porte (`function() -> bool`,
+interrogé une fois à l'application du profil, `LWC_Gates.wanted`). La consommation suit les chiffres déclarés par
+Artel (`PMK.Power.MACHINES`), nos estimations servant de repli. Sertisseuse d'usine (`Artel_8` à `Artel_11`) et
+extrudeuse à barres (`Artel_12` à `Artel_15`) sont des consommateurs depuis cette évolution ; la fenêtre
+`PMK_CraftBenchPanel` est la leur, pas celle de l'établi chimique.
+
 ## Profils livrés
 
 | Fichier | Mod cible | `mods` | Interrupteur (`switch`) | Gardes |

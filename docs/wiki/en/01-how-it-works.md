@@ -27,6 +27,8 @@ True Moozic, Artel's chemistry table) the machine only works on the player's sid
 | Electric dryer | 2,000 W during a batch, 5 W otherwise | yes | the batch pauses, then resumes |
 | Freeze dryer | 700 W during a batch, 5 W otherwise | yes | the batch pauses, then resumes |
 | Chemistry table | 30 W on average | yes | refuses to craft |
+| Factory can sealer | 150 W on average | yes | refuses to craft |
+| Bar extruder | 250 W on average | yes | refuses to craft |
 | Trade post | 150 W on grid power, nothing on its own battery | yes | runs on its battery |
 | Quantum Base | 100 W while lit | yes | goes dark, its cells lock |
 

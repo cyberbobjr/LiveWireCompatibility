@@ -1,0 +1,10 @@
+{
+  "name": "LiveWireCompatibility-consumers-view", "gameVersion": "42.22",
+  "mods": [{"path": "../../../LiveWire/Contents/mods/batman_LiveWire"},
+           {"path": "../../Contents/mods/batman_LiveWireCompatibility"},
+           {"workshop": "3042138819", "id": "FunctionalAppliances2"},
+           {"workshop": "3645980077", "id": "ProjectArcade"}],
+  "hooks": "../lwc_view_hooks.lua", "runsDir": "../../runs",
+  "params": {},
+  "sp": {"save": "2026-10-17_17-50-04", "gameMode": "Sandbox", "saveMods": "replace", "timeoutSec": 420, "startDelaySec": 5}
+}

@@ -31,6 +31,7 @@ function G.validate(g)
     if not impl then return false end
     if not ((type(g.consumer) == "string" and g.consumer ~= "") or isStringArray(g.consumer)) then return false end
     if g.side ~= nil and not G.SIDES[g.side] then return false end
+    if g.when ~= nil and type(g.when) ~= "function" then return false end
     return impl.validate(g) == true
 end
 
@@ -163,6 +164,12 @@ end
 function G.notify(player, machine)
     if not player or (isServer and isServer()) or not player.setHaloNote then return end
     player:setHaloNote(getText(G.reasonKey(machine)), 255, 140, 120, 300)
+end
+
+-- Does the gate apply to the version of the target mod that is running? `when` is asked once,
+-- when the profile is applied (the target's Lua is loaded by then).
+function G.wanted(g)
+    return g.when == nil or g.when() == true
 end
 
 -- Should the gate be installed on this side?

@@ -25,6 +25,7 @@
 [tr][td][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841890337]Knox Working Machines[/url][/b]: станки (сверлильный, токарные, фрезер, пресс, точило), панель зарядки, консервация, автоподъёмник, мойка; без питания не открываются. С Machinery.[/td][/tr]
 [tr][td][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838240933][img]https://images.steamusercontent.com/ugc/9470137798483022845/5056D8E99EAD9EEE54DF64082AFC8C00DA7FB127/?imw=128&imh=128&impolicy=Letterbox&letterbox=true[/img][/url][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838240933]STFO 3T: Traps, Turrets and Towers[/url][/b]: электропастух, датчик, блок ворот, прожекторы, лампа, башенный прожектор, турель; от сети. Автобатарея работает без сети.[/td][/tr]
 [tr][td][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840702720][img]https://images.steamusercontent.com/ugc/13754094194932320521/39AC75C90732A45E362E40F2CA766723F1F5D033/?imw=128&imh=128&impolicy=Letterbox&letterbox=true[/img][/url][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840702720]CamRecorder & CCTV[/url][/b]: камеры, Imekagi, мониторы и компьютер наблюдения; без питания стоят. С Computer Mod.[/td][/tr]
+[tr][td][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3600401184]Realistic Temperature[/url][/b]: кондиционер.[/td][/tr]
 [/table]
 
 [h2]Примечания[/h2]

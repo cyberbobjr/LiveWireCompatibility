@@ -28,6 +28,8 @@ qu'elle est arrêtée.
 | Sécheuse électrique | 2 000 W pendant un lot, 5 W sinon | oui | le lot se met en pause, puis reprend |
 | Sublimatrice | 700 W pendant un lot, 5 W sinon | oui | le lot se met en pause, puis reprend |
 | Établi chimique | 30 W en moyenne | oui | refuse de fabriquer |
+| Sertisseuse d'usine | 150 W en moyenne | oui | refuse de fabriquer |
+| Extrudeuse à barres | 250 W en moyenne | oui | refuse de fabriquer |
 | Station de commerce | 150 W sur le réseau, rien sur sa batterie | oui | passe sur sa batterie |
 | Base quantique | 100 W tant qu'elle est allumée | oui | s'éteint, ses cellules se verrouillent |
 

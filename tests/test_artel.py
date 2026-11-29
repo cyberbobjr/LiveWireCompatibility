@@ -8,8 +8,11 @@ Doubles of the Artel globals the profile reads or wraps, with the shape of the r
 - PMK_StationApplyStage and the two kind globals that call it (PMK_54s:234, :293; PMK_58s:55);
 - tick(): one pass of the server watchdog in the order of PMK_58z_SublimatorServer.lua:417-475
   (per station: freeze or thaw every batch, then the stage global of its kind looked up in _G);
-- PMK_CraftBenchPanel, a class whose instances get their methods through a metatable
-  (PMK_57:1896, :2568-2578), with isUsable as a method (:2145).
+- PMK_CraftBenchPanel, the window of the factory sealer and of the bar extruder (PMK_57:4-8), a
+  class whose instances get their methods through a metatable (PMK_57:1896, :2568-2578), with
+  isUsable as a method (:2145);
+- POWER_API: Artel's own per-machine power API (its shared/PMK_00c_Power.lua, PMK.Power revision 1),
+  with the stations asking it the way Artel's files do. Absent from the Workshop build 0.2.0.
 Run: python tests/test_artel.py
 """
 import os
@@ -158,9 +161,62 @@ end
 """
 
 
-def make(side="sp"):
+# Artel with its power API: gates and listeners of PMK.Power, and each station asking
+# PMK.Power.allowed(obj, kind) after its own square check (docs/power-api.md of Artel).
+POWER_API = r"""
+PMK.Power = { REV = 1, gates = {}, listeners = {}, MACHINES = {
+    factorySealer = { watts = 160 }, barExtruder = { watts = 260 }, electricDryer = { watts = 2100 },
+    sublimator = { watts = 710 }, wellMotor = { watts = 110 }, tradePost = { watts = 80 },
+    quantumBase = { watts = 120 },
+} }
+local function addOnce(list, fn)
+    for i = 1, #list do if list[i] == fn then return true end end
+    list[#list + 1] = fn
+    return true
+end
+function PMK.Power.gate(fn) return addOnce(PMK.Power.gates, fn) end
+function PMK.Power.listen(fn) return addOnce(PMK.Power.listeners, fn) end
+function PMK.Power.allowed(obj, kind)
+    for i = 1, #PMK.Power.gates do
+        if PMK.Power.gates[i](obj, kind, nil) == false then return false end
+    end
+    return true
+end
+function PMK.Power.changed(obj, kind)
+    for i = 1, #PMK.Power.listeners do PMK.Power.listeners[i](obj, kind) end
+end
+function PMK.Well.isPowered(obj) return GRID and PMK.Power.allowed(obj, "wellMotor") end
+function PMK.Trade.gridPowered(obj) return GRID and PMK.Power.allowed(obj, "tradePost") end
+function PMK.QBase.hasPower(obj)
+    if not obj then return false end
+    return PMK.QBase.squarePowered(obj:getSquare()) and PMK.Power.allowed(obj, "quantumBase")
+end
+-- QB.rebuild carries the ModData of other mods over to the new object.
+local rebuild = PMK.QBase.rebuild
+function PMK.QBase.rebuild(sq, obj, cells, powered, face)
+    if powered == nil then powered = PMK.QBase.squarePowered(sq) and PMK.Power.allowed(obj, "quantumBase") end
+    local o = rebuild(sq, obj, cells, powered, face)
+    if obj:hasModData() then
+        for k, v in pairs(obj:getModData()) do o:getModData()[k] = v end
+    end
+    return o
+end
+-- One watchdog pass with the API: the station is powered when its square is and no gate refuses.
+function tickApi(stations)
+    for _, s in ipairs(stations) do
+        s.powered = GRID and PMK.Power.allowed(s.obj, s.kind)
+    end
+    tick(stations)
+    for _, s in ipairs(stations) do PMK.Power.changed(s.obj, s.kind) end
+end
+-- The bench window reads its power the same way (PMK_57 update).
+function benchPowered(entity, kind) return GRID and PMK.Power.allowed(entity, kind) end
+"""
+
+
+def make(side="sp", api=False):
     lua = tp.make(active=False)
-    lua.execute(ARTEL + "ACTIVE.ArtelManufactory = true")
+    lua.execute(ARTEL + (POWER_API if api else "") + "ACTIVE.ArtelManufactory = true")
     lua.execute('SIDE = "%s"' % side)
     tpf.load_all(lua)
     lua.execute("fire()")
@@ -176,7 +232,7 @@ class ArtelConsumers(unittest.TestCase):
 
     def test_all_consumers_registered_with_a_switch(self):
         for cid in ("ArtelWellMotor", "ArtelElectricDryer", "ArtelSublimator", "ArtelChemTable",
-                    "ArtelTradePost", "ArtelQuantumBase"):
+                    "ArtelFactorySealer", "ArtelBarExtruder", "ArtelTradePost", "ArtelQuantumBase"):
             self.assertIsNotNone(self.lua.eval("REGISTERED.%s" % cid), cid)
             self.assertEqual(self.lua.eval("LiveWireCompat.Switch.ids.%s" % cid), True, cid)
 
@@ -192,6 +248,14 @@ class ArtelConsumers(unittest.TestCase):
     def test_chemistry_table_both_faces(self):
         sprites = list(self.lua.eval("REGISTERED.ArtelChemTable.sprites").values())
         self.assertEqual(sorted(sprites), ["Artel_56", "Artel_58"])
+
+    def test_craft_benches_four_faces_and_average_draw(self):
+        self.assertEqual(sorted(self.lua.eval("REGISTERED.ArtelFactorySealer.sprites").values()),
+                         ["Artel_10", "Artel_11", "Artel_8", "Artel_9"])
+        self.assertEqual(sorted(self.lua.eval("REGISTERED.ArtelBarExtruder.sprites").values()),
+                         ["Artel_12", "Artel_13", "Artel_14", "Artel_15"])
+        self.assertEqual(self.watts("ArtelFactorySealer", "machine('ArtelFactorySealer')"), 150)
+        self.assertEqual(self.watts("ArtelBarExtruder", "machine('ArtelBarExtruder')"), 250)
 
     def test_dryer_bills_heater_only_during_a_batch(self):
         self.assertEqual(self.watts("ArtelElectricDryer", "station('ArtelElectricDryer', false, 0)"), 5)
@@ -360,32 +424,124 @@ class ArtelDryingPause(unittest.TestCase):
         self.assertEqual(lua.eval("PMK.dryPause.isHeld(CRD)"), False)
 
 
-class ArtelChemistryTable(unittest.TestCase):
+class ArtelCraftBenches(unittest.TestCase):
     def setUp(self):
         self.lua = make(side="client")
 
     def usable(self, entity):
         return self.lua.eval("PMK_CraftBenchPanel:new(hero(), %s):isUsable()" % entity)
 
-    def test_powered_table_is_usable(self):
-        self.assertEqual(self.usable("machine('ArtelChemTable')"), True)
+    def test_powered_bench_is_usable(self):
+        self.assertEqual(self.usable("machine('ArtelFactorySealer')"), True)
+        self.assertEqual(self.usable("machine('ArtelBarExtruder')"), True)
 
-    def test_cut_table_refuses_and_says_why(self):
-        self.assertEqual(self.usable("machine('ArtelChemTable', true)"), False)
+    def test_cut_bench_refuses_and_says_why(self):
+        self.assertEqual(self.usable("machine('ArtelFactorySealer', true)"), False)
         self.assertEqual(self.lua.eval("HALO[1]"), "IGUI_LWC_NoPower")
 
-    def test_switched_off_table_refuses_and_says_why(self):
-        self.assertEqual(self.usable("off(machine('ArtelChemTable'))"), False)
+    def test_switched_off_bench_refuses_and_says_why(self):
+        self.assertEqual(self.usable("off(machine('ArtelBarExtruder'))"), False)
         self.assertEqual(self.lua.eval("HALO[1]"), "IGUI_LWC_MachineOff")
 
     def test_artel_refusal_is_kept(self):
         self.lua.execute("GRID = false")
-        self.assertEqual(self.usable("machine('ArtelChemTable')"), False)
+        self.assertEqual(self.usable("machine('ArtelFactorySealer')"), False)
         self.assertEqual(self.lua.eval("#HALO"), 0)
+
+    def test_chemistry_table_does_not_use_this_window(self):
+        self.assertEqual(self.usable("machine('ArtelChemTable', true)"), True)
 
     def test_not_installed_on_the_server(self):
         lua = make(side="server")
-        self.assertEqual(lua.eval("PMK_CraftBenchPanel:new(hero(), machine('ArtelChemTable', true)):isUsable()"), True)
+        self.assertEqual(lua.eval("PMK_CraftBenchPanel:new(hero(), machine('ArtelFactorySealer', true)):isUsable()"), True)
+
+
+class ArtelPowerApi(unittest.TestCase):
+    """Artel with PMK.Power: one gate registered there, none of the wrappers of the older builds."""
+
+    def setUp(self):
+        self.lua = make(side="server", api=True)
+
+    def test_one_gate_and_one_listener_registered(self):
+        self.assertEqual(self.lua.eval("#PMK.Power.gates"), 1)
+        self.assertEqual(self.lua.eval("#PMK.Power.listeners"), 1)
+        self.lua.execute("fire()")
+        self.assertEqual(self.lua.eval("#PMK.Power.gates"), 1)
+        self.assertEqual(self.lua.eval("#PMK.Power.listeners"), 1)
+
+    def test_no_listener_on_a_client(self):
+        lua = make(side="client", api=True)
+        self.assertEqual(lua.eval("#PMK.Power.gates"), 1)
+        self.assertEqual(lua.eval("#PMK.Power.listeners"), 0)
+
+    def test_older_wrappers_are_not_installed(self):
+        self.lua.execute("CRD = {}; PMK.dryPause.freeze(CRD); PMK.dryPause.thaw(CRD)")
+        self.assertEqual(self.lua.eval("PMK.dryPause.isHeld(CRD)"), False)
+        self.assertEqual(self.lua.eval("LiveWireCompat.Gates.wrappers['PMK.dryPause.thaw']"), None)
+        self.assertEqual(self.lua.eval("LiveWireCompat.Gates.wrappers['PMK.QBase.rebuild']"), None)
+
+    def test_cut_or_switched_off_machine_is_refused_by_the_gate(self):
+        for cid, kind in (("ArtelWellMotor", "wellMotor"), ("ArtelElectricDryer", "electricDryer"),
+                          ("ArtelSublimator", "sublimator"), ("ArtelFactorySealer", "factorySealer"),
+                          ("ArtelBarExtruder", "barExtruder"), ("ArtelTradePost", "tradePost"),
+                          ("ArtelQuantumBase", "quantumBase")):
+            self.assertEqual(self.lua.eval("PMK.Power.allowed(machine('%s'), '%s')" % (cid, kind)), True, cid)
+            self.assertEqual(self.lua.eval("PMK.Power.allowed(machine('%s', true), '%s')" % (cid, kind)), False, cid)
+            self.assertEqual(self.lua.eval("PMK.Power.allowed(off(machine('%s')), '%s')" % (cid, kind)), False, cid)
+
+    def test_objects_that_are_not_ours_are_left_alone(self):
+        self.assertEqual(self.lua.eval("PMK.Power.allowed({ cut = true }, 'wellMotor')"), True)
+        self.assertEqual(self.lua.eval("PMK.Power.allowed(machine('ArtelChemTable', true), nil)"), True)
+
+    def test_stations_follow_the_gate(self):
+        self.assertEqual(self.lua.eval("PMK.Well.isPowered(off(machine('ArtelWellMotor')))"), False)
+        self.assertEqual(self.lua.eval("PMK.Well.isPowered(machine('ArtelWellMotor'))"), True)
+        self.assertEqual(self.lua.eval(
+            "PMK.Trade.powerSource((function() local m = machine('ArtelTradePost', true); m.battery = true; return m end)())"),
+            "batt")
+        self.assertEqual(self.lua.eval(
+            "(function() local m = machine('ArtelQuantumBase', true); m.sq = square(m); "
+            "return PMK.QBase.hasPower(m) end)()"), False)
+        self.assertEqual(self.lua.eval("benchPowered(machine('ArtelFactorySealer', true), 'factorySealer')"), False)
+        self.assertEqual(self.lua.eval("benchPowered(machine('ArtelBarExtruder'), 'barExtruder')"), True)
+
+    def test_switched_off_quantum_base_stays_off_and_dark_after_rebuild(self):
+        self.lua.execute("OLD = off(machine('ArtelQuantumBase')); OLD.sq = square(OLD)")
+        self.lua.execute("NEW = PMK.QBase.rebuild(OLD.sq, OLD, {})")
+        self.assertEqual(self.lua.eval("NEW.sprite"), "Artel_117")
+        self.assertEqual(self.lua.eval("LiveWireCompat.Switch.isOff(NEW)"), True)
+
+    def test_switched_off_dryer_pauses_its_batch_and_resumes(self):
+        self.lua.execute("CRD = {}")
+        self.lua.execute("S = { obj = off(station('ArtelElectricDryer', false, 1)), kind = 'electricDryer',"
+                         " stage = 'PMK_ElectricDryerApplyStage', batches = { CRD } }")
+        self.lua.execute("tickApi({ S })")
+        self.assertEqual(self.lua.eval("PMK.dryPause.isHeld(CRD)"), True)
+        self.assertEqual(self.lua.eval("S.obj:getModData().PMK_EDryerNoPower"), True)
+        self.lua.execute("S.obj:getModData().LWC_off = nil; tickApi({ S })")
+        self.assertEqual(self.lua.eval("PMK.dryPause.isHeld(CRD)"), False)
+
+    def test_batch_start_and_end_are_reported_once(self):
+        self.lua.execute("S = { obj = station('ArtelSublimator', false, 0), kind = 'sublimator',"
+                         " stage = 'PMK_SublimatorApplyStage', batches = {} }")
+        self.lua.execute("S.obj.sq = square(S.obj)")
+        self.lua.execute("tickApi({ S }); N0 = #CHANGED; tickApi({ S })")
+        self.assertEqual(self.lua.eval("#CHANGED - N0"), 0)
+        self.lua.execute("S.obj.getComponent = function() return { getActiveCraftCount = function() return 1 end } end")
+        self.lua.execute("tickApi({ S }); tickApi({ S })")
+        self.assertEqual(self.lua.eval("#CHANGED - N0"), 1)
+
+    def test_draw_is_the_figure_artel_declares(self):
+        watts = lambda cid, obj: self.lua.eval("REGISTERED.%s.powerConsumption(%s)" % (cid, obj))
+        self.assertEqual(watts("ArtelFactorySealer", "machine('ArtelFactorySealer')"), 160)
+        self.assertEqual(watts("ArtelWellMotor", "machine('ArtelWellMotor')"), 110)
+        self.assertEqual(watts("ArtelElectricDryer", "station('ArtelElectricDryer', false, 2)"), 2100)
+        self.assertEqual(watts("ArtelElectricDryer", "station('ArtelElectricDryer', false, 0)"), 5)
+
+    def test_source_patch_answer_is_artel_s_alone(self):
+        self.assertEqual(self.lua.eval(
+            "LiveWireCompat.Artel.stationPowered(square(off(station('ArtelElectricDryer'))), function() return true end)"),
+            True)
 
 
 if __name__ == "__main__":

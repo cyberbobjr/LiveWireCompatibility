@@ -24,6 +24,8 @@
 --               that a machine was switched on or off by the target mod, ADR-004)
 --     consumer  id of the consumer (above) the machine belongs to, or an array of ids
 --     side      optional "client" or "server": installed on that side only
+--     when      optional function() -> bool, asked when the profile is applied: the gate is
+--               installed only if it says true (a target mod whose versions differ)
 --     ...       fields of the kind (see Gates/LWC_Gate<Kind>.lua)
 LiveWireCompat = LiveWireCompat or {}
 require "LiveWireCompatibility/LWC_Switch"
@@ -236,7 +238,7 @@ function P.apply(profile)
     end
     for i = 1, #(profile.gates or {}) do
         local g = profile.gates[i]
-        if Gates.onThisSide(g) then
+        if Gates.onThisSide(g) and Gates.wanted(g) then
             local ok, reason = Gates.install(g, profile)
             if not ok then
                 log(profile.name .. ": power check " .. Gates.label(g) .. " not wrapped (" .. tostring(reason) .. ")")

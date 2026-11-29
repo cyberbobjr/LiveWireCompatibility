@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-11-29
 
 ### Added
+- Artel Manufactory: the factory can sealer and the bar extruder draw their power from LiveWire, get the on/off switch and refuse to craft without power.
+- Artel Manufactory: ready for the next Artel update, which lets other mods cut each of its machines directly. Nothing to do on your side; the current Artel version keeps working as before.
 - Realistic Temperature: the air conditioner draws its power from LiveWire (500 to 1250 W depending on the fan level, only while it cools, nothing once the room is at its target) and stops cooling when a breaker cuts it. The electric space heaters are not billed.
 - Translations: the switch options and the "No power" / "The machine is switched off" messages are now available in German, Spanish, Portuguese, Brazilian Portuguese, Russian, Simplified Chinese, Japanese, Korean and Turkish, like LiveWire.
 
