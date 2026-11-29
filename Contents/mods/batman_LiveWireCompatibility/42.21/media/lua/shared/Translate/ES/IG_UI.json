@@ -1,0 +1,5 @@
+{
+    "IGUI_LWC_MachineOff": "La máquina está apagada",
+    "IGUI_LWC_NoPower": "Sin corriente",
+    "IGUI_LWC_RatedWatts": "Consume %1 W en funcionamiento"
+}

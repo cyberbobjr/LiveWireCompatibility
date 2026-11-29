@@ -37,7 +37,7 @@ Contents/mods/batman_LiveWireCompatibility/
         │   ├── LWC_Gates.lua        registre des types de garde et aides communes
         │   ├── Gates/               un fichier par type : Check (object, square), Action, Call, Menu, Custom, Notify
         │   └── Profiles/            un fichier par mod cible
-        ├── shared/Translate/EN|FR/  ContextMenu.json, IG_UI.json
+        ├── shared/Translate/<LANGUE>/  ContextMenu.json, IG_UI.json (11 langues, celles de LiveWire)
         ├── client/LiveWireCompatibility/LWC_SwitchMenu.lua   option de menu et action « Allumer / Éteindre »
         └── server/LiveWireCompatibility/LWC_SwitchServer.lua commande LWC/setSwitch
 ```

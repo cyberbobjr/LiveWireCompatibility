@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Translations: the switch options and the "No power" / "The machine is switched off" messages are now available in German, Spanish, Portuguese, Brazilian Portuguese, Russian, Simplified Chinese, Japanese, Korean and Turkish, like LiveWire.
+
 ### Fixed
 - A machine without power could not be connected: "Wire to a breaker board" (LiveWire Extended), the game's "Plumb" option and other mods' options on that machine were greyed with "No power". Only the machine's own uses are greyed now.
 

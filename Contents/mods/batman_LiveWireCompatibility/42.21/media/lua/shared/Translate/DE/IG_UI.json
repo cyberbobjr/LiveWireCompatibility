@@ -1,0 +1,5 @@
+{
+    "IGUI_LWC_MachineOff": "Die Maschine ist ausgeschaltet",
+    "IGUI_LWC_NoPower": "Kein Strom",
+    "IGUI_LWC_RatedWatts": "Verbraucht im Betrieb %1 W"
+}

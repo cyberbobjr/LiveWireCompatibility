@@ -157,8 +157,10 @@ Le champ `workshop` d'un profil (identifiant Workshop du mod cible) sert seuleme
 
 ## Traductions
 
-`media/lua/shared/Translate/EN|FR/ContextMenu.json` (`ContextMenu_LWC_TurnOn`, `ContextMenu_LWC_TurnOff`) et
-`IG_UI.json` (`IGUI_LWC_MachineOff`, `IGUI_LWC_NoPower`, `IGUI_LWC_RatedWatts`). Autres langues : repli anglais. Le nom
+`media/lua/shared/Translate/<LANGUE>/ContextMenu.json` (`ContextMenu_LWC_TurnOn`, `ContextMenu_LWC_TurnOff`) et
+`IG_UI.json` (`IGUI_LWC_MachineOff`, `IGUI_LWC_NoPower`, `IGUI_LWC_RatedWatts`). Langues livrées, les mêmes que
+LiveWire : `EN` (référence), `FR`, `DE`, `ES`, `PT`, `PTBR`, `RU`, `CN`, `JP`, `KO`, `TR` ; « allumer », « éteindre » et
+« pas de courant » y reprennent les mots de LiveWire. Toute autre langue : repli anglais. Le nom
 affiché dans le logiciel de gestion reste celui de la catégorie LiveWire.
 
 ## Compatibilités vérifiées

@@ -1,0 +1,5 @@
+{
+    "IGUI_LWC_MachineOff": "機械の電源が切れています",
+    "IGUI_LWC_NoPower": "電力なし",
+    "IGUI_LWC_RatedWatts": "稼働中の消費電力 %1 W"
+}

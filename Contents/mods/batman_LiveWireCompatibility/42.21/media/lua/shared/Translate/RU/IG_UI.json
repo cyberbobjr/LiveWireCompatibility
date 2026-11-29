@@ -1,0 +1,5 @@
+{
+    "IGUI_LWC_MachineOff": "Машина выключена",
+    "IGUI_LWC_NoPower": "Нет питания",
+    "IGUI_LWC_RatedWatts": "Потребляет %1 Вт в работе"
+}

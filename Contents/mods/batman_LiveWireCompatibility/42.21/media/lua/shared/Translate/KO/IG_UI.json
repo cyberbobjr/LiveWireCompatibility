@@ -1,0 +1,5 @@
+{
+    "IGUI_LWC_MachineOff": "기계가 꺼져 있습니다",
+    "IGUI_LWC_NoPower": "전력 없음",
+    "IGUI_LWC_RatedWatts": "작동 중 %1 W 소비"
+}

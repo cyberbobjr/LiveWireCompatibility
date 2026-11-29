@@ -1,0 +1,5 @@
+{
+    "IGUI_LWC_MachineOff": "机器已关闭",
+    "IGUI_LWC_NoPower": "没有电力",
+    "IGUI_LWC_RatedWatts": "运行时耗电 %1 W"
+}
