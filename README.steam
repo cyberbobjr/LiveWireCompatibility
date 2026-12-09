@@ -26,6 +26,7 @@ Many mods add electric machines that the game does not count: they only check th
 [tr][td][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838240933][img]https://images.steamusercontent.com/ugc/9470137798483022845/5056D8E99EAD9EEE54DF64082AFC8C00DA7FB127/?imw=128&imh=128&impolicy=Letterbox&letterbox=true[/img][/url][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838240933]STFO 3T: Traps, Turrets and Towers[/url][/b]: fence energizer, motion sensor, gate control box, floodlights, work light, tower searchlight and auto-turret, when on mains; a car battery inside a device keeps it running when the mains is cut.[/td][/tr]
 [tr][td][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840702720][img]https://images.steamusercontent.com/ugc/13754094194932320521/39AC75C90732A45E362E40F2CA766723F1F5D033/?imw=128&imh=128&impolicy=Letterbox&letterbox=true[/img][/url][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840702720]CamRecorder & CCTV[/url][/b]: fixed security cameras, Imekagi camera, security monitors and surveillance PC; without power they stop. Works alongside Computer Mod.[/td][/tr]
 [tr][td][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3600401184]Realistic Temperature[/url][/b]: air conditioner; without power it stops cooling.[/td][/tr]
+[tr][td][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3741066319]Real Room Temperature 2.0[/url][/b]: heaters, heat pumps and heating stations; without power they stop.[/td][/tr]
 [/table]
 
 [h2]Notes[/h2]
@@ -41,10 +42,6 @@ Many mods add electric machines that the game does not count: they only check th
 Mod authors: if your mod adds electric machines and you want it compatible with LiveWire, contact me on Discord. I add a profile for your machines; nothing to change in your mod. You can also use LiveWire's public API yourself:
 [url=https://github.com/cyberbobjr/LiveWire/wiki/EN-15-developers]Developer guide[/url]
 [b]Discord:[/b] [url=https://discord.gg/QEsBya7hUA]https://discord.gg/QEsBya7hUA[/url]
-
-[h2]Discord[/h2]
-
-Questions, bug reports or a mod to suggest: [url=https://discord.gg/QEsBya7hUA]https://discord.gg/QEsBya7hUA[/url]
 
 [h2]Support the project[/h2]
 

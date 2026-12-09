@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 — 2026-12-09
+
+### Added
+- Real Room Temperature 2.0: radiant heaters, heat pumps, Frostline units and central heating stations draw their real power from LiveWire, stop when a breaker cuts them, and are billed by LiveWire instead of the generators when they stand on a LiveWire network (needs Generator Rework off in Real Room Temperature).
+
 ## 1.2.0 — 2026-11-29
 
 ### Added

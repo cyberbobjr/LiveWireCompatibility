@@ -26,6 +26,7 @@ Muchos mods añaden máquinas eléctricas que el juego no cuenta: solo comprueba
 [tr][td][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838240933][img]https://images.steamusercontent.com/ugc/9470137798483022845/5056D8E99EAD9EEE54DF64082AFC8C00DA7FB127/?imw=128&imh=128&impolicy=Letterbox&letterbox=true[/img][/url][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838240933]STFO 3T: Traps, Turrets and Towers[/url][/b]: electrificador de cerca, sensor de movimiento, caja de control de puerta, focos, luz de trabajo, reflector de torre y torreta automática, con red; una batería de coche dentro de un aparato lo mantiene en marcha cuando se corta la red.[/td][/tr]
 [tr][td][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840702720][img]https://images.steamusercontent.com/ugc/13754094194932320521/39AC75C90732A45E362E40F2CA766723F1F5D033/?imw=128&imh=128&impolicy=Letterbox&letterbox=true[/img][/url][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840702720]CamRecorder & CCTV[/url][/b]: cámaras de seguridad fijas, cámara Imekagi, monitores de seguridad y PC de vigilancia; sin corriente se detienen. Funciona junto con Computer Mod.[/td][/tr]
 [tr][td][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3600401184]Realistic Temperature[/url][/b]: aire acondicionado; sin corriente deja de enfriar.[/td][/tr]
+[tr][td][/td][td][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3741066319]Real Room Temperature 2.0[/url][/b]: radiadores, bombas de calor y estaciones de calefacción; sin corriente se detienen.[/td][/tr]
 [/table]
 
 [h2]Notas[/h2]
@@ -41,10 +42,6 @@ Muchos mods añaden máquinas eléctricas que el juego no cuenta: solo comprueba
 Creadores de mods: si tu mod añade máquinas eléctricas y quieres que sea compatible con LiveWire, contáctame en Discord. Añado un perfil para tus máquinas; no hay que cambiar nada en tu mod. También puedes usar tú mismo la API pública de LiveWire:
 [url=https://github.com/cyberbobjr/LiveWire/wiki/EN-15-developers]Guía para desarrolladores[/url]
 [b]Discord:[/b] [url=https://discord.gg/QEsBya7hUA]https://discord.gg/QEsBya7hUA[/url]
-
-[h2]Discord[/h2]
-
-Preguntas, errores o un mod que proponer: [url=https://discord.gg/QEsBya7hUA]https://discord.gg/QEsBya7hUA[/url]
 
 [h2]Apoya el proyecto[/h2]
 
