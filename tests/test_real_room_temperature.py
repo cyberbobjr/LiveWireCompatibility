@@ -31,10 +31,16 @@ RealRoomHeat2 = {
     },
     ElectricHeaterLG = { changed = function(object, urgent) return "lg" end },
 }
--- LiveWire API pieces the provider reads.
+-- LiveWire API pieces the provider reads. gridAt returns the snapshot shape of
+-- LW_Simulation.lua Sim.snapshot: the inverter that covers the square, its state and whether
+-- its network has current.
 LINKED, COVERED, CUT = {}, false, {}
+INVERTER = { state = "on", powered = true }
 function LiveWire.API.consumerLink(o) return LINKED[o] end
-function LiveWire.API.gridAt(x, y, z) if COVERED then return { id = 1 } end return nil end
+function LiveWire.API.gridAt(x, y, z)
+    if COVERED then return { id = 1, inverter = { state = INVERTER.state, powered = INVERTER.powered } } end
+    return nil
+end
 function LiveWire.API.applianceCut(o) return CUT[o] == true end
 -- LiveWire Extended double.
 ADAPTERS = {}
@@ -123,6 +129,28 @@ class Provider(unittest.TestCase):
 
     def test_on_network_without_current_is_unpowered(self):
         self.lua.execute("COVERED = true; D.cut = true")
+        self.assertEqual(list(self.answer().values()), [False, False])
+
+    # Reported by juster (RRT author): a heater fed by a vanilla generator inside the range of
+    # a switched-off inverter was billed by nobody. LiveWire does not supply it: RRT decides.
+    def test_covered_by_off_inverter_fed_by_generator_leaves_rrt_its_answer(self):
+        self.lua.execute("COVERED = true; INVERTER.state = 'off'")
+        self.assertEqual(len(self.answer()), 0)
+
+    def test_covered_by_inverter_without_current_fed_by_generator_leaves_rrt_its_answer(self):
+        self.lua.execute("COVERED = true; INVERTER.powered = false")
+        self.assertEqual(len(self.answer()), 0)
+
+    def test_covered_by_broken_inverter_fed_by_generator_leaves_rrt_its_answer(self):
+        self.lua.execute("COVERED = true; INVERTER.state = 'broken'")
+        self.assertEqual(len(self.answer()), 0)
+
+    def test_covered_by_off_inverter_without_current_is_unpowered(self):
+        self.lua.execute("COVERED = true; INVERTER.state = 'off'; D.cut = true")
+        self.assertEqual(list(self.answer().values()), [False, False])
+
+    def test_wired_to_an_inverter_without_current_is_unpowered(self):
+        self.lua.execute("LINKED[D] = 'inv1'; D.cut = true")
         self.assertEqual(list(self.answer().values()), [False, False])
 
     def test_other_objects_are_ignored(self):

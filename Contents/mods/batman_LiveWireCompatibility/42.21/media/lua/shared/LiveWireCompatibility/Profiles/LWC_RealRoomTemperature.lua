@@ -69,11 +69,32 @@ end
 
 -- --------------------------------------------------------------------------- supply provider
 -- Answer for an RRT endpoint that is one of our consumers:
---   on a LiveWire network (wired to an inverter, or in an inverter's coverage): LiveWire's answer,
---     and when powered LiveWire bills it, so RRT adds nothing to vanilla generators;
+--   on a LiveWire network (wired to an inverter, or in an inverter's coverage):
+--     without current: false, false;
+--     current from LiveWire (wired, or the covering inverter runs): true, true, LiveWire bills
+--       it, so RRT adds nothing to vanilla generators;
+--     current from elsewhere (inverter off, broken or without current, and a vanilla generator
+--       or the public grid powers the square): nil, RRT bills it to the generator;
 --   elsewhere: false when a LiveWire circuit or breaker cuts it, else nil (RRT decides).
 local LW = {}
 LiveWireCompat.RealRoomTemperature = LW
+
+-- Inverter state that runs, as LW_Simulation.lua updateAnchors: the zone has LiveWire current
+-- only when the network is powered and the inverter is on.
+local INVERTER_RUNNING = "on"
+local SUPPLY = { LIVEWIRE = "livewire", STANDBY = "standby" }
+
+-- Who supplies the endpoint's network: SUPPLY.LIVEWIRE, SUPPLY.STANDBY (covered by an inverter
+-- that does not run), or nil (no LiveWire network). A wired consumer is supplied by its
+-- inverter only (consumerPowered already reads that inverter).
+local function networkSupply(api, object, sq)
+    if api.consumerLink(object) ~= nil then return SUPPLY.LIVEWIRE end
+    local snap = api.gridAt(sq:getX(), sq:getY(), sq:getZ())
+    if snap == nil then return nil end
+    local inv = snap.inverter
+    if inv and inv.powered == true and inv.state == INVERTER_RUNNING then return SUPPLY.LIVEWIRE end
+    return SUPPLY.STANDBY
+end
 
 function LW.provide(object, kind)
     local api = LiveWire and LiveWire.API
@@ -81,9 +102,13 @@ function LW.provide(object, kind)
     local sq = object:getSquare()
     if not sq then return nil end
     local powered = api.consumerPowered(object) == true
-    local onNetwork = api.consumerLink(object) ~= nil or api.gridAt(sq:getX(), sq:getY(), sq:getZ()) ~= nil
-    if onNetwork then return powered, powered end
-    if not powered and api.applianceCut(object) then return false end
+    local supply = networkSupply(api, object, sq)
+    if supply == nil then
+        if not powered and api.applianceCut(object) then return false end
+        return nil
+    end
+    if not powered then return false, false end
+    if supply == SUPPLY.LIVEWIRE then return true, true end
     return nil
 end
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 — 2026-12-12
+
+### Fixed
+- Real Room Temperature 2.0: a heater, heat pump, Frostline unit or heating station powered by a vanilla generator was billed to nobody when it stood in the range of a LiveWire inverter that was off, broken or out of power. It is now billed to the generator, and LiveWire bills only while it really supplies the machine. Thanks to juster for the report.
+
 ## 1.3.0 — 2026-12-09
 
 ### Added
